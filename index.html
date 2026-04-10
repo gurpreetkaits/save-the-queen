@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAVE THE QUEEN</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Title Screen -->
+    <div id="screen-title" class="screen active">
+        <div class="title-bg"></div>
+        <h1>SAVE THE<br><span>QUEEN</span></h1>
+        <p class="tagline">Fight through the dark. She's waiting.</p>
+        <button class="btn-glow" id="btn-start">BEGIN QUEST</button>
+        <p class="hint">WASD — Move | MOUSE — Aim | CLICK — Attack | SHIFT — Dash | E — Interact</p>
+    </div>
+
+    <!-- HUD -->
+    <div id="hud" style="display:none;">
+        <div id="hud-top-left">
+            <div id="hp-container">
+                <div id="hp-hearts"></div>
+            </div>
+            <div id="score-display">KILLS: <span id="kill-count">0</span></div>
+            <div id="level-display">FLOOR <span id="floor-num">1</span></div>
+            <div id="key-display" style="display:none;">🔑 KEY FOUND</div>
+        </div>
+
+        <div id="hud-top-center">
+            <div id="objective">Find the key. Open the gate.</div>
+        </div>
+
+        <div id="hud-weapon">
+            <div id="weapon-icon">⚔️</div>
+            <div id="weapon-name">SWORD</div>
+            <div id="dash-cooldown">
+                <div id="dash-fill"></div>
+                <span>DASH</span>
+            </div>
+        </div>
+
+        <!-- Minimap -->
+        <div id="minimap-container">
+            <canvas id="minimap" width="180" height="180"></canvas>
+            <div class="minimap-label">MAP</div>
+        </div>
+
+        <!-- Damage flash -->
+        <div id="damage-flash"></div>
+
+        <!-- Interaction prompt -->
+        <div id="interact-prompt" style="display:none;">
+            <span>Press <b>E</b></span>
+        </div>
+    </div>
+
+    <!-- Floor transition -->
+    <div id="floor-transition" style="display:none;">
+        <div class="floor-text">
+            <div class="floor-number"></div>
+            <div class="floor-name"></div>
+        </div>
+    </div>
+
+    <!-- Victory screen -->
+    <div id="screen-victory" class="screen">
+        <h1>THE QUEEN<br><span>IS SAVED</span></h1>
+        <p id="victory-stats"></p>
+        <button class="btn-glow" id="btn-restart">PLAY AGAIN</button>
+    </div>
+
+    <!-- Death screen -->
+    <div id="screen-death" class="screen">
+        <h1 class="death-title">YOU DIED</h1>
+        <p id="death-floor">Floor 1</p>
+        <button class="btn-glow" id="btn-retry">TRY AGAIN</button>
+    </div>
+
+    <!-- Mobile Controls -->
+    <div id="mobile-controls" style="display:none;">
+        <div id="joystick-zone">
+            <div id="joystick-base">
+                <div id="joystick-thumb"></div>
+            </div>
+        </div>
+        <div id="mobile-btns">
+            <button id="btn-mobile-interact" class="mobile-btn interact-btn" style="display:none;">USE</button>
+            <button id="btn-mobile-dash" class="mobile-btn dash-btn">DASH</button>
+            <button id="btn-mobile-attack" class="mobile-btn attack-btn">&#x2694;</button>
+        </div>
+    </div>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+    }
+    </script>
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>

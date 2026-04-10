@@ -1,0 +1,397 @@
+@import url('https://fonts.googleapis.com/css2?family=MedievalSharp&family=Cinzel:wght@700;900&family=Share+Tech+Mono&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    background: #0a0808;
+    color: #fff;
+    font-family: 'Cinzel', serif;
+    overflow: hidden;
+    height: 100vh;
+    cursor: crosshair;
+}
+
+canvas { position: fixed; top: 0; left: 0; z-index: 0; }
+
+/* Screens */
+.screen {
+    position: fixed; inset: 0; z-index: 100;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+.screen.active { display: flex; }
+
+/* Title */
+#screen-title {
+    background: radial-gradient(ellipse at center, #1a0f0a 0%, #0a0808 70%);
+}
+.title-bg {
+    position: absolute; inset: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60"><rect fill="%23111" width="60" height="60"/><rect fill="%23161210" x="0" y="0" width="30" height="30"/><rect fill="%23161210" x="30" y="30" width="30" height="30"/></svg>');
+    opacity: 0.3;
+}
+#screen-title h1 {
+    font-size: 4.5rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    line-height: 1.1;
+    text-align: center;
+    color: #aa8866;
+    text-shadow: 0 0 40px rgba(255,170,80,0.3);
+    z-index: 1;
+}
+#screen-title h1 span {
+    font-size: 5.5rem;
+    background: linear-gradient(135deg, #ffcc44, #ff8800, #cc5500);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.tagline {
+    color: #665544;
+    font-family: 'MedievalSharp', serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.2em;
+    margin: 1.5rem 0 3rem;
+    z-index: 1;
+}
+.hint {
+    color: #443322;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    margin-top: 2rem;
+    z-index: 1;
+}
+
+.btn-glow {
+    padding: 1rem 3rem;
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    border: 2px solid #cc8844;
+    background: transparent;
+    color: #cc8844;
+    cursor: pointer;
+    transition: all 0.3s;
+    z-index: 1;
+}
+.btn-glow:hover {
+    background: #cc8844;
+    color: #0a0808;
+    box-shadow: 0 0 40px rgba(204,136,68,0.5);
+    transform: scale(1.05);
+}
+
+/* HUD */
+#hud {
+    position: fixed; inset: 0; z-index: 10;
+    pointer-events: none;
+}
+
+#hud-top-left {
+    position: absolute; top: 15px; left: 20px;
+}
+#hp-hearts {
+    display: flex; gap: 4px;
+    font-size: 1.4rem;
+    filter: drop-shadow(0 0 4px rgba(255,50,50,0.5));
+}
+#score-display {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    color: #aa8866;
+    margin-top: 8px;
+    letter-spacing: 0.15em;
+}
+#level-display {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    color: #776655;
+    letter-spacing: 0.2em;
+    margin-top: 4px;
+}
+#key-display {
+    font-size: 0.9rem;
+    color: #ffcc00;
+    margin-top: 8px;
+    animation: keyPulse 1s infinite alternate;
+}
+@keyframes keyPulse {
+    from { opacity: 0.7; }
+    to { opacity: 1; text-shadow: 0 0 10px rgba(255,204,0,0.5); }
+}
+
+#hud-top-center {
+    position: absolute; top: 15px; left: 50%; transform: translateX(-50%);
+    text-align: center;
+}
+#objective {
+    font-family: 'MedievalSharp', serif;
+    font-size: 0.9rem;
+    color: #aa8855;
+    letter-spacing: 0.1em;
+    background: rgba(0,0,0,0.6);
+    padding: 6px 20px;
+    border: 1px solid rgba(170,136,85,0.2);
+}
+
+#hud-weapon {
+    position: absolute; bottom: 20px; left: 20px;
+    display: flex; align-items: center; gap: 10px;
+}
+#weapon-icon { font-size: 1.8rem; }
+#weapon-name {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    color: #aa8866;
+    letter-spacing: 0.15em;
+}
+#dash-cooldown {
+    width: 70px; height: 6px;
+    background: #221a10;
+    border: 1px solid #443322;
+    position: relative;
+    margin-left: 10px;
+    overflow: hidden;
+}
+#dash-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #cc8844, #ffaa44);
+    transition: width 0.1s;
+}
+#dash-cooldown span {
+    position: absolute; top: -14px; left: 0;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.55rem;
+    color: #665544;
+    letter-spacing: 0.1em;
+}
+
+/* Minimap */
+#minimap-container {
+    position: absolute;
+    bottom: 15px;
+    right: 15px;
+    width: 180px; height: 180px;
+    border: 2px solid #443322;
+    background: rgba(10,8,5,0.85);
+    box-shadow: 0 0 20px rgba(0,0,0,0.8), inset 0 0 20px rgba(0,0,0,0.5);
+}
+#minimap { width: 100%; height: 100%; }
+.minimap-label {
+    position: absolute;
+    top: -18px; right: 0;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: #554433;
+    letter-spacing: 0.2em;
+}
+
+/* Damage flash */
+#damage-flash {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    background: transparent;
+    z-index: 15;
+}
+#damage-flash.hit {
+    animation: dmgFlash 0.2s ease-out;
+}
+@keyframes dmgFlash {
+    0% { background: rgba(255,0,0,0.25); border: 6px solid rgba(255,0,0,0.5); }
+    100% { background: transparent; border: 0px solid transparent; }
+}
+
+/* Interaction prompt */
+#interact-prompt {
+    position: fixed;
+    bottom: 40%;
+    left: 50%; transform: translateX(-50%);
+    z-index: 20;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.9rem;
+    color: #ffcc44;
+    background: rgba(0,0,0,0.7);
+    padding: 8px 20px;
+    border: 1px solid rgba(255,204,68,0.3);
+    pointer-events: none;
+    animation: promptBob 1.5s infinite ease-in-out;
+}
+@keyframes promptBob {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(-5px); }
+}
+
+/* Floor transition */
+#floor-transition {
+    position: fixed; inset: 0;
+    z-index: 50;
+    background: #0a0808;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.floor-text { text-align: center; }
+.floor-number {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.9rem;
+    color: #cc8844;
+    letter-spacing: 0.5em;
+}
+.floor-name {
+    font-size: 3rem;
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: 0.15em;
+    margin-top: 0.5rem;
+}
+
+/* Victory */
+#screen-victory {
+    background: radial-gradient(ellipse at center, #1a1508 0%, #0a0808 70%);
+}
+#screen-victory h1 {
+    font-size: 3.5rem;
+    font-weight: 900;
+    line-height: 1.1;
+    text-align: center;
+    color: #aa8866;
+}
+#screen-victory h1 span {
+    font-size: 4.5rem;
+    background: linear-gradient(135deg, #ffcc44, #44ff88);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+#victory-stats {
+    font-family: 'Share Tech Mono', monospace;
+    color: #776655;
+    margin: 1.5rem 0 2.5rem;
+    letter-spacing: 0.1em;
+}
+
+/* Death */
+#screen-death {
+    background: rgba(5,0,0,0.95);
+}
+.death-title {
+    font-size: 5rem;
+    font-weight: 900;
+    color: #cc2222;
+    letter-spacing: 0.2em;
+    text-shadow: 0 0 60px rgba(200,0,0,0.5);
+}
+#death-floor {
+    font-family: 'Share Tech Mono', monospace;
+    color: #553333;
+    margin: 1rem 0 2.5rem;
+    letter-spacing: 0.15em;
+}
+
+/* ── MOBILE CONTROLS ───────────────────────────────── */
+#mobile-controls {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 20;
+}
+
+#joystick-zone {
+    position: absolute;
+    bottom: 40px; left: 30px;
+    width: 130px; height: 130px;
+    pointer-events: all;
+    touch-action: none;
+}
+
+#joystick-base {
+    width: 130px; height: 130px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    border: 2px solid rgba(255,255,255,0.12);
+    position: relative;
+}
+
+#joystick-thumb {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: rgba(204,136,68,0.45);
+    border: 2px solid rgba(204,136,68,0.9);
+    position: absolute;
+    top: 50%; left: 50%;
+    margin-top: -26px; margin-left: -26px;
+}
+
+#mobile-btns {
+    position: absolute;
+    bottom: 40px; right: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    pointer-events: all;
+    touch-action: none;
+}
+
+.mobile-btn {
+    border: none;
+    cursor: pointer;
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.attack-btn {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: rgba(180,40,40,0.4);
+    border: 2px solid rgba(220,80,80,0.8);
+    color: #fff;
+    font-size: 1.8rem;
+}
+.attack-btn:active { background: rgba(220,80,80,0.55); }
+
+.dash-btn {
+    width: 58px; height: 58px;
+    border-radius: 50%;
+    background: rgba(40,100,180,0.3);
+    border: 2px solid rgba(80,150,220,0.7);
+    color: #88bbee;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+}
+.dash-btn:active { background: rgba(80,150,220,0.45); }
+
+.interact-btn {
+    width: 58px; height: 58px;
+    border-radius: 50%;
+    background: rgba(180,150,30,0.3);
+    border: 2px solid rgba(255,204,68,0.7);
+    color: #ffcc44;
+    font-size: 0.65rem;
+    animation: promptBob 1.5s infinite ease-in-out;
+}
+
+@media (pointer: coarse) {
+    /* Keep minimap bottom-right, just smaller */
+    #minimap-container {
+        bottom: 10px;
+        right: 10px;
+        width: 120px;
+        height: 120px;
+    }
+    /* Stack attack/dash buttons above the minimap */
+    #mobile-btns {
+        bottom: 140px;
+        right: 25px;
+    }
+    #hud-weapon { display: none; }
+}
